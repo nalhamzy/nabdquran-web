@@ -42,6 +42,12 @@ EXCLUDE = {
     'الأعمال الصالحة عن الميت وإهداء الثواب له', 'التشبه', 'الغيرة', 'اللعان',
 }
 
+# Page names in the words people search (Keyword Planner 2026-12-08, apps/nabdquran/docs/aso/2026-12-08-topic-keywords.md).
+SEARCHED_NAME = {
+    'فضل العلم': 'العلم وفضله', 'رزق الله': 'الرزق', 'العفو': 'العفو والتسامح',
+    'حجاب المرأة المسلمة': 'الحجاب', 'الصيام': 'الصيام ورمضان', 'بر الوالدين': 'بر الوالدين والأم',
+}
+
 NAV = [('topics/', 'الموضوعات'), ('search/', 'البحث'), ('khatma/jadwal-khatmat-ramadan/', 'جدول ختمة رمضان'),
        ('khatma/khatma-jamaiya/', 'ختمة جماعية'), ('khatma/dua-khatm-al-quran/', 'دعاء ختم القرآن')]
 
@@ -162,6 +168,8 @@ def build_topics(topics, links, text_topics, verses, hadith, tafsir):
 
     def name(t):
         lab = topics[t]['label_ar']
+        if lab in SEARCHED_NAME:
+            return SEARCHED_NAME[lab]
         if t in asma and lab.startswith('ال') and ' ' not in lab and lab != 'الله':
             return f'اسم الله {lab}'
         return lab
@@ -296,13 +304,13 @@ def build_search(verses, text_topics, published, slug, name, links, topics):
     (ROOT / 'data').mkdir(exist_ok=True)
     (ROOT / 'data' / 'search.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     tries = ['الصبر', 'بر الوالدين', 'الرزق', '«إن مع العسر يسرا»', 'آية الكرسي', 'البقرة 255', 'التوكل', 'الاستغفار']
-    body = f'''<h1>البحث في القرآن الكريم والسنة</h1>
+    body = f'''<h1>باحث قرآني: البحث في القرآن الكريم والسنة</h1>
 <p class="lead">اكتب كلمة أو أكثر لتجد كل آية فيها هذه الكلمات، أو اسم موضوع لتجد آياته وأحاديثه الصحيحة. البحث يتجاهل التشكيل والهمزات، ويعمل في متصفحك دون إرسال شيء.</p>
 <form role="search" class="noprint"><input id="q" type="search" name="q" placeholder="مثال: الصبر، أو: واصبر وما صبرك" aria-label="ابحث في القرآن والسنة" autocomplete="off"></form>
 <p class="row noprint">{''.join(f'<button type="button" class="chip" data-try="{E(x.replace("آية الكرسي", "الله لا اله الا هو الحي القيوم"))}">{E(x)}</button>' for x in tries)}</p>
 <div class="note">طرق البحث: كلمات متفرقة (تظهر الآيات التي فيها كل الكلمات)، أو عبارة بين «» لتطابق كما هي، أو رقم الآية مثل «2:255» أو «البقرة 255». في التطبيق بحث أوسع يشمل الأحاديث والتفسير وخريطة تربط النصوص ببعضها.</div>
 <div id="hits" class="hits" aria-live="polite"></div>'''
-    return page('search/', 'البحث في القرآن الكريم بالكلمة والموضوع | نور القرآن',
+    return page('search/', 'باحث قرآني: البحث في القرآن الكريم بالكلمة والموضوع | نور القرآن',
                 'ابحث في آيات القرآن الكريم بالكلمة أو العبارة أو رقم الآية، وفي موضوعات القرآن والسنة مع الأحاديث الصحيحة. بلا تشكيل، بلا إعلانات.',
                 body, 'search')
 
